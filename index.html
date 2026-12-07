@@ -1,0 +1,1753 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Company Brain OS — 100% Free Multi-Agent Business System</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&display=swap" rel="stylesheet" />
+  <script src="https://cdn.tailwindcss.com/3.4.17"></script>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.1/dist/chart.umd.min.js"></script>
+  <script src="https://unpkg.com/lucide@0.460.0/dist/umd/lucide.min.js"></script>
+  <script>
+    tailwind.config = {
+      theme: {
+        extend: {
+          fontFamily: { sans: ['Inter', 'system-ui', 'sans-serif'] },
+          colors: {
+            obsidian: '#0b0f19',
+            surface: '#111827',
+            card: '#161f32',
+            borderline: '#243047',
+            accent: '#10b981',
+            indigoGlow: '#6366f1'
+          }
+        }
+      }
+    };
+  </script>
+  <style>
+    body { font-family: 'Inter', system-ui, sans-serif; background-color: #0b0f19; color: #f1f5f9; }
+    .glass-card { background: rgba(22, 31, 50, 0.85); border: 1px solid rgba(51, 65, 85, 0.7); }
+    .nav-active { background: linear-gradient(90deg, rgba(16, 185, 129, 0.18), rgba(99, 102, 241, 0.12)); border-color: rgba(16, 185, 129, 0.45); color: #ffffff; }
+    .scrollbar-thin::-webkit-scrollbar { width: 6px; height: 6px; }
+    .scrollbar-thin::-webkit-scrollbar-thumb { background: #334155; border-radius: 9999px; }
+    .scrollbar-thin::-webkit-scrollbar-track { background: transparent; }
+    @keyframes pulseDot { 0%, 100% { opacity: 1; transform: scale(1); } 50% { opacity: 0.45; transform: scale(0.85); } }
+    .live-dot { animation: pulseDot 2s infinite; }
+  </style>
+</head>
+<body class="min-h-screen antialiased selection:bg-emerald-500/30 selection:text-emerald-200 overflow-x-hidden">
+
+  <!-- Toast Container -->
+  <div id="toast-container" class="fixed bottom-4 right-4 z-50 flex flex-col gap-2 max-w-sm pointer-events-none"></div>
+
+  <!-- Mobile Top Bar -->
+  <header class="lg:hidden sticky top-0 z-30 flex items-center justify-between px-4 py-3 bg-surface/95 backdrop-blur border-b border-slate-800">
+    <div class="flex items-center gap-2.5">
+      <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-emerald-500 to-indigo-500 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+        <i data-lucide="brain-circuit" class="w-4 h-4 text-white"></i>
+      </div>
+      <div>
+        <div class="text-sm font-bold leading-tight text-white">Company Brain OS</div>
+        <div class="text-[11px] text-emerald-400 font-medium" id="mobile-engine-label">Free Built-in Engine</div>
+      </div>
+    </div>
+    <div class="flex items-center gap-2">
+      <button id="mobile-approvals-shortcut" class="relative px-2.5 py-1.5 rounded-lg bg-slate-800 border border-slate-700 text-xs font-medium text-slate-200 flex items-center gap-1.5">
+        <i data-lucide="shield-check" class="w-3.5 h-3.5 text-amber-400"></i>
+        <span id="mobile-pending-count">0</span>
+      </button>
+      <button id="mobile-menu-toggle" class="p-2 rounded-lg bg-slate-800 border border-slate-700 text-slate-200" aria-label="Toggle menu">
+        <i data-lucide="menu" class="w-5 h-5"></i>
+      </button>
+    </div>
+  </header>
+
+  <!-- Mobile Drawer Overlay -->
+  <div id="mobile-drawer-overlay" class="fixed inset-0 z-40 bg-black/60 backdrop-blur-sm hidden lg:hidden"></div>
+
+  <div class="flex min-h-screen">
+    <!-- Sidebar -->
+    <aside id="sidebar" class="fixed lg:sticky top-0 left-0 z-50 lg:z-20 h-screen w-64 shrink-0 bg-surface border-r border-slate-800 flex flex-col transform -translate-x-full lg:translate-x-0 transition-transform duration-200">
+      <div class="p-5 border-b border-slate-800 flex items-center justify-between">
+        <div class="flex items-center gap-3">
+          <div class="w-9 h-9 rounded-xl bg-gradient-to-br from-emerald-500 to-indigo-600 flex items-center justify-center shadow-lg shadow-emerald-500/20">
+            <i data-lucide="brain-circuit" class="w-5 h-5 text-white"></i>
+          </div>
+          <div>
+            <h1 class="text-sm font-bold text-white tracking-tight">Company Brain OS</h1>
+            <p class="text-[11px] text-slate-400">137 Agents • 100% Free</p>
+          </div>
+        </div>
+        <button id="mobile-menu-close" class="lg:hidden p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800" aria-label="Close menu">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+
+      <nav class="flex-1 p-3 space-y-1 overflow-y-auto scrollbar-thin" id="main-nav">
+        <button data-view="dashboard" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="layout-dashboard" class="w-4 h-4"></i> Command Center</span>
+        </button>
+        <button data-view="approvals" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="shield-check" class="w-4 h-4"></i> Approval Queue</span>
+          <span id="sidebar-pending-badge" class="px-2 py-0.5 text-[11px] font-bold rounded-full bg-amber-500/20 text-amber-300 border border-amber-500/30">0</span>
+        </button>
+        <button data-view="departments" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="bot" class="w-4 h-4"></i> AI Departments</span>
+          <span class="text-[11px] text-slate-400">7</span>
+        </button>
+        <button data-view="brain" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="database" class="w-4 h-4"></i> Company Brain</span>
+        </button>
+        <button data-view="brief" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="file-bar-chart-2" class="w-4 h-4"></i> Monday 1-Page Brief</span>
+        </button>
+        <button data-view="engines" class="nav-btn w-full flex items-center justify-between px-3 py-2.5 rounded-xl border border-transparent text-sm font-medium text-slate-300 hover:bg-slate-800/70 transition">
+          <span class="flex items-center gap-2.5"><i data-lucide="cpu" class="w-4 h-4"></i> Free AI Engines</span>
+          <span class="w-2 h-2 rounded-full bg-emerald-400 live-dot"></span>
+        </button>
+      </nav>
+
+      <div class="p-3 border-t border-slate-800">
+        <div class="p-3 rounded-xl bg-slate-900/90 border border-slate-800">
+          <div class="flex items-center justify-between mb-1">
+            <span class="text-[11px] font-semibold uppercase tracking-wider text-slate-400">Active Engine</span>
+            <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/15 text-emerald-300 font-semibold">FREE</span>
+          </div>
+          <div id="sidebar-engine-name" class="text-xs font-semibold text-white truncate">Built-in Smart Engine</div>
+          <p class="text-[11px] text-slate-400 mt-0.5">No trial expiry • $0/month</p>
+        </div>
+      </div>
+    </aside>
+
+    <!-- Main Content -->
+    <main class="flex-1 min-w-0 p-4 sm:p-6 lg:p-8 max-w-7xl mx-auto w-full">
+
+      <!-- VIEW 1: COMMAND CENTER -->
+      <section id="view-dashboard" class="app-view space-y-6">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-4">
+          <div>
+            <div class="inline-flex items-center gap-2 px-2.5 py-1 rounded-full bg-emerald-500/10 border border-emerald-500/25 text-emerald-300 text-xs font-medium mb-2">
+              <span class="w-1.5 h-1.5 rounded-full bg-emerald-400 live-dot"></span>
+              <span id="dash-company-pill">Apex Digital Agency</span> • Human-in-the-Loop Active
+            </div>
+            <h2 class="text-2xl sm:text-3xl font-bold text-white tracking-tight">Command Center</h2>
+            <p class="text-sm text-slate-400 mt-1">137 agent roles mapped across 7 departments — powered by your central Company Brain.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-quick-lead" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm flex items-center gap-2 transition shadow-lg shadow-emerald-500/20">
+              <i data-lucide="user-plus" class="w-4 h-4"></i> New Lead + Run Sales
+            </button>
+            <button id="btn-run-full-cycle" class="px-3.5 py-2 rounded-xl bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/40 text-indigo-200 font-semibold text-sm flex items-center gap-2 transition">
+              <i data-lucide="zap" class="w-4 h-4"></i> Run Daily Autopilot
+            </button>
+          </div>
+        </div>
+
+        <!-- KPI Cards -->
+        <div class="grid grid-cols-2 lg:grid-cols-4 gap-3 sm:gap-4">
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Pending Approvals</span>
+              <i data-lucide="shield-alert" class="w-4 h-4 text-amber-400"></i>
+            </div>
+            <div id="kpi-pending" class="text-2xl sm:text-3xl font-bold text-white mt-2">0</div>
+            <div class="text-xs text-amber-300/90 mt-1">Nothing sends without you</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Sales Pipeline</span>
+              <i data-lucide="trending-up" class="w-4 h-4 text-emerald-400"></i>
+            </div>
+            <div id="kpi-pipeline" class="text-2xl sm:text-3xl font-bold text-white mt-2">0</div>
+            <div id="kpi-leads-count" class="text-xs text-slate-400 mt-1">0 active leads</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Revenue / Invoiced</span>
+              <i data-lucide="wallet" class="w-4 h-4 text-indigo-400"></i>
+            </div>
+            <div id="kpi-revenue" class="text-2xl sm:text-3xl font-bold text-white mt-2">0</div>
+            <div id="kpi-projects-count" class="text-xs text-slate-400 mt-1">0 active projects</div>
+          </div>
+          <div class="glass-card rounded-2xl p-4">
+            <div class="flex items-center justify-between text-slate-400 text-xs font-medium">
+              <span>Agent Workforce</span>
+              <i data-lucide="cpu" class="w-4 h-4 text-cyan-400"></i>
+            </div>
+            <div class="text-2xl sm:text-3xl font-bold text-white mt-2">137</div>
+            <div class="text-xs text-emerald-400 mt-1">7 depts • $0/mo cost</div>
+          </div>
+        </div>
+
+        <!-- 7 Departments Grid -->
+        <div>
+          <div class="flex items-center justify-between mb-3">
+            <h3 class="text-base font-semibold text-white">7 Autonomous Departments</h3>
+            <span class="text-xs text-slate-400">Click any department to launch its agent</span>
+          </div>
+          <div id="departments-grid" class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-3"></div>
+        </div>
+
+        <!-- Chart + Activity Log -->
+        <div class="grid grid-cols-1 lg:grid-cols-3 gap-4">
+          <div class="lg:col-span-2 glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-4">
+              <div>
+                <h3 class="text-sm font-semibold text-white">Pipeline vs. Won Revenue by Stage</h3>
+                <p class="text-xs text-slate-400">Updates automatically as agents close leads & issue invoices</p>
+              </div>
+              <span id="chart-currency-badge" class="text-xs px-2 py-1 rounded-lg bg-slate-800 text-slate-300 font-medium">PKR</span>
+            </div>
+            <div class="relative h-64">
+              <canvas id="revenueChart"></canvas>
+            </div>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5 flex flex-col">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-white">Live Agent Activity</h3>
+              <span class="text-[11px] text-emerald-400 font-medium">Synced to Brain</span>
+            </div>
+            <div id="activity-feed" class="space-y-2.5 overflow-y-auto max-h-64 pr-1 scrollbar-thin flex-1"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 2: APPROVAL QUEUE -->
+      <section id="view-approvals" class="app-view hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Human-in-the-Loop Approval Queue</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Every email, ad script, kickoff message, and invoice waits here until you approve it.</p>
+          </div>
+          <div class="flex flex-wrap items-center gap-2">
+            <select id="approval-filter-status" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-slate-200 focus:outline-none focus:border-emerald-500">
+              <option value="pending">Pending Only</option>
+              <option value="approved">Approved</option>
+              <option value="rejected">Rejected</option>
+              <option value="all">All Items</option>
+            </select>
+            <button id="btn-approve-all" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="check-check" class="w-4 h-4"></i> Approve All Pending
+            </button>
+          </div>
+        </div>
+        <div id="approvals-list" class="space-y-3"></div>
+      </section>
+
+      <!-- VIEW 3: AI DEPARTMENTS WORKSPACES -->
+      <section id="view-departments" class="app-view hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">AI Department Workspaces</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Run specialized agents connected directly to your Company Brain.</p>
+          </div>
+          <div class="flex flex-wrap gap-1.5 bg-slate-900 p-1 rounded-xl border border-slate-800" id="dept-subtabs">
+            <button data-dept="sales" class="dept-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Sales & Deals</button>
+            <button data-dept="marketing" class="dept-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Marketing</button>
+            <button data-dept="operations" class="dept-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Operations & Invoices</button>
+            <button data-dept="customers" class="dept-tab px-3 py-1.5 rounded-lg text-xs font-semibold transition">Customers & Back Office</button>
+          </div>
+        </div>
+
+        <!-- DEPT: SALES & DEALS -->
+        <div id="dept-panel-sales" class="dept-panel space-y-5">
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-sm font-semibold text-white mb-3 flex items-center gap-2">
+              <i data-lucide="user-plus" class="w-4 h-4 text-emerald-400"></i> Capture Inbound Lead (Triggers 60s Sales Agent)
+            </h3>
+            <form id="lead-form" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-3">
+              <input id="lead-name" type="text" required placeholder="Lead / Client Name" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              <input id="lead-company" type="text" required placeholder="Business / Company" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              <select id="lead-service" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+              <input id="lead-budget" type="number" min="0" required placeholder="Budget" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm flex items-center justify-center gap-1.5 transition">
+                <i data-lucide="sparkles" class="w-4 h-4"></i> Add & Run Agent
+              </button>
+            </form>
+          </div>
+
+          <div class="glass-card rounded-2xl p-5">
+            <div class="flex items-center justify-between mb-3">
+              <h3 class="text-sm font-semibold text-white">Active Leads & Deals Pipeline</h3>
+              <span class="text-xs text-slate-400">Closing a deal automatically alerts Marketing & Operations</span>
+            </div>
+            <div id="leads-table-container" class="space-y-2.5"></div>
+          </div>
+        </div>
+
+        <!-- DEPT: MARKETING -->
+        <div id="dept-panel-marketing" class="dept-panel hidden space-y-5">
+          <div class="glass-card rounded-2xl p-5">
+            <h3 class="text-sm font-semibold text-white mb-1 flex items-center gap-2">
+              <i data-lucide="megaphone" class="w-4 h-4 text-pink-400"></i> Closed-Deal Marketing Multiplier Agent
+            </h3>
+            <p class="text-xs text-slate-400 mb-4">Analyzes your Company Brain & best services to write high-converting hooks, 30s Reels/Shorts scripts (free alternative to paid video tools), and ad budget plans.</p>
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-3 mb-4">
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Target Service / Offer</label>
+                <select id="mkt-service" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500"></select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Channel</label>
+                <select id="mkt-channel" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <option value="YouTube Shorts / TikTok Script">YouTube Shorts / TikTok Script</option>
+                  <option value="WhatsApp & LinkedIn Outreach">WhatsApp & LinkedIn Outreach</option>
+                  <option value="Meta / Google Ad Copy + Budget Plan">Meta / Google Ad Copy + Budget Plan</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Language / Style</label>
+                <select id="mkt-lang" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500">
+                  <option value="English (Direct & High-Converting)">English (Direct & High-Converting)</option>
+                  <option value="Roman Urdu (Local Pakistani Market)">Roman Urdu (Local Market)</option>
+                </select>
+              </div>
+            </div>
+            <button id="btn-run-marketing" class="px-4 py-2.5 rounded-xl bg-pink-500 hover:bg-pink-400 text-white font-semibold text-sm flex items-center gap-2 transition">
+              <i data-lucide="wand-2" class="w-4 h-4"></i> Generate Campaign & Send to Approvals
+            </button>
+          </div>
+          <div id="marketing-history" class="space-y-3"></div>
+        </div>
+
+        <!-- DEPT: OPERATIONS & INVOICES -->
+        <div id="dept-panel-operations" class="dept-panel hidden space-y-5">
+          <div class="grid grid-cols-1 lg:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="kanban" class="w-4 h-4 text-cyan-400"></i> Active Projects & Auto-Tasks
+                </h3>
+                <span class="text-xs text-slate-400">Auto-spawned on Won Deal</span>
+              </div>
+              <div id="projects-list" class="space-y-3"></div>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5">
+              <div class="flex items-center justify-between mb-3">
+                <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+                  <i data-lucide="receipt" class="w-4 h-4 text-emerald-400"></i> Auto-Invoicing Desk
+                </h3>
+                <span class="text-xs text-slate-400">1-Click Invoice & Kickoff</span>
+              </div>
+              <div id="invoices-list" class="space-y-3"></div>
+            </div>
+          </div>
+        </div>
+
+        <!-- DEPT: CUSTOMERS & BACK OFFICE -->
+        <div id="dept-panel-customers" class="dept-panel hidden space-y-5">
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center gap-2 text-white font-semibold text-sm">
+                <i data-lucide="heart-handshake" class="w-4 h-4 text-violet-400"></i> Customer Success Agent
+              </div>
+              <p class="text-xs text-slate-400">Drafts onboarding welcome packs, weekly progress check-ins, or referral requests for any active client.</p>
+              <select id="cs-client" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></select>
+              <select id="cs-action" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="Onboarding Welcome Pack">Onboarding Welcome Pack</option>
+                <option value="Weekly Status Check-In">Weekly Status Check-In</option>
+                <option value="Review & Referral Request">Review & Referral Request</option>
+              </select>
+              <button id="btn-run-cs" class="w-full py-2.5 rounded-xl bg-violet-500 hover:bg-violet-400 text-white font-semibold text-sm transition">
+                Draft & Queue for Approval
+              </button>
+            </div>
+
+            <div class="glass-card rounded-2xl p-5 space-y-3">
+              <div class="flex items-center gap-2 text-white font-semibold text-sm">
+                <i data-lucide="briefcase" class="w-4 h-4 text-amber-400"></i> Back Office Finance & Ops Agent
+              </div>
+              <p class="text-xs text-slate-400">Automates polite payment reminders, SOP compliance checks, and vendor/tax checklists.</p>
+              <select id="bo-task" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                <option value="Unpaid Invoice Payment Reminder">Unpaid Invoice Payment Reminder</option>
+                <option value="Monthly Cashflow & Expense Audit">Monthly Cashflow & Expense Audit</option>
+                <option value="SOP Compliance & Delivery Check">SOP Compliance & Delivery Check</option>
+              </select>
+              <button id="btn-run-bo" class="w-full py-2.5 rounded-xl bg-amber-500 hover:bg-amber-400 text-slate-950 font-semibold text-sm transition">
+                Run Back Office Agent
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 4: COMPANY BRAIN -->
+      <section id="view-brain" class="app-view hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Central Company Brain</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Single source of truth. Every agent reads your prices, clients, and SOPs from here before acting.</p>
+          </div>
+          <div class="flex flex-wrap gap-2">
+            <button id="btn-export-brain" class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5">
+              <i data-lucide="download" class="w-3.5 h-3.5"></i> Export JSON
+            </button>
+            <label class="px-3 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 flex items-center gap-1.5 cursor-pointer">
+              <i data-lucide="upload" class="w-3.5 h-3.5"></i> Import JSON
+              <input id="input-import-brain" type="file" accept=".json" class="hidden" />
+            </label>
+          </div>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Business Identity -->
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="building-2" class="w-4 h-4 text-emerald-400"></i> Business Identity & Rules
+            </h3>
+            <form id="brain-profile-form" class="space-y-3">
+              <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Company Name</label>
+                  <input id="brain-company-name" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+                </div>
+                <div>
+                  <label class="block text-xs text-slate-400 mb-1">Currency</label>
+                  <select id="brain-currency" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white">
+                    <option value="PKR">PKR (Rs.)</option>
+                    <option value="USD">USD ($)</option>
+                    <option value="EUR">EUR (€)</option>
+                    <option value="GBP">GBP (£)</option>
+                  </select>
+                </div>
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Industry & Target Audience</label>
+                <input id="brain-industry" type="text" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white" />
+              </div>
+              <div>
+                <label class="block text-xs text-slate-400 mb-1">Core SOPs & Guardrails (1 rule per line)</label>
+                <textarea id="brain-sops" rows="4" class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white"></textarea>
+              </div>
+              <button type="submit" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+                Save Company Brain
+              </button>
+            </form>
+          </div>
+
+          <!-- Services & Pricing -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="tags" class="w-4 h-4 text-indigo-400"></i> Services & Pricing Catalog
+            </h3>
+            <form id="service-form" class="grid grid-cols-1 sm:grid-cols-4 gap-2">
+              <input id="svc-name" type="text" required placeholder="Service Name" class="sm:col-span-2 bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <input id="svc-price" type="number" min="0" required placeholder="Price" class="bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-xs text-white" />
+              <button type="submit" class="px-3 py-2 rounded-xl bg-indigo-500 hover:bg-indigo-400 text-white font-semibold text-xs transition">+ Add</button>
+            </form>
+            <div id="services-list" class="space-y-2 max-h-72 overflow-y-auto pr-1 scrollbar-thin"></div>
+          </div>
+        </div>
+      </section>
+
+      <!-- VIEW 5: MONDAY 1-PAGE EXECUTIVE BRIEF -->
+      <section id="view-brief" class="app-view hidden space-y-5">
+        <div class="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+          <div>
+            <h2 class="text-2xl font-bold text-white">Monday 1-Page Executive Brief</h2>
+            <p class="text-sm text-slate-400 mt-0.5">Intelligence Department summary: where money came from, what's at risk, and what to do next.</p>
+          </div>
+          <div class="flex gap-2">
+            <button id="btn-refresh-brief" class="px-3.5 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="sparkles" class="w-4 h-4"></i> Regenerate with AI
+            </button>
+            <button id="btn-copy-brief" class="px-3.5 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-xs flex items-center gap-1.5 transition">
+              <i data-lucide="copy" class="w-4 h-4"></i> Copy Brief
+            </button>
+          </div>
+        </div>
+
+        <div id="executive-brief-card" class="glass-card rounded-2xl p-6 sm:p-8 space-y-6 border-emerald-500/20"></div>
+      </section>
+
+      <!-- VIEW 6: FREE AI ENGINES (NO TRIAL EXPIRY) -->
+      <section id="view-engines" class="app-view hidden space-y-5">
+        <div>
+          <h2 class="text-2xl font-bold text-white">100% Free Forever AI Engines (No Trials!)</h2>
+          <p class="text-sm text-slate-400 mt-0.5">Trial wale agents 7–14 din baad band ho jate hain. Niche diye gaye options permanent free tier ya open-source hain.</p>
+        </div>
+
+        <div class="grid grid-cols-1 lg:grid-cols-2 gap-5">
+          <!-- Engine Selector Form -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="sliders" class="w-4 h-4 text-emerald-400"></i> Choose Your Active Agent Engine
+            </h3>
+            <div class="space-y-2.5" id="engine-options">
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500/50">
+                <input type="radio" name="ai-provider" value="builtin" class="mt-1 accent-emerald-500" />
+                <div>
+                  <div class="text-sm font-semibold text-white">Built-in Smart Engine <span class="text-[10px] px-1.5 py-0.5 rounded bg-emerald-500/20 text-emerald-300 ml-1">DEFAULT • $0</span></div>
+                  <p class="text-xs text-slate-400 mt-0.5">Instant, zero API key, zero internet limit. Uses your Company Brain data directly to generate tailored scripts, invoices & reports.</p>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500/50">
+                <input type="radio" name="ai-provider" value="gemini" class="mt-1 accent-emerald-500" />
+                <div>
+                  <div class="text-sm font-semibold text-white">Google Gemini API (Free Tier) <span class="text-[10px] px-1.5 py-0.5 rounded bg-indigo-500/20 text-indigo-300 ml-1">NO CARD</span></div>
+                  <p class="text-xs text-slate-400 mt-0.5">Permanent free tier via Google AI Studio (aistudio.google.com). Best quality for Sales, Marketing & Roman Urdu.</p>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500/50">
+                <input type="radio" name="ai-provider" value="groq" class="mt-1 accent-emerald-500" />
+                <div>
+                  <div class="text-sm font-semibold text-white">Groq Cloud (Llama 3.3 70B Free) <span class="text-[10px] px-1.5 py-0.5 rounded bg-cyan-500/20 text-cyan-300 ml-1">ULTRA FAST</span></div>
+                  <p class="text-xs text-slate-400 mt-0.5">Permanent free developer tier at console.groq.com. Responds in under 1 second.</p>
+                </div>
+              </label>
+
+              <label class="flex items-start gap-3 p-3 rounded-xl bg-slate-900 border border-slate-700 cursor-pointer hover:border-emerald-500/50">
+                <input type="radio" name="ai-provider" value="openrouter" class="mt-1 accent-emerald-500" />
+                <div>
+                  <div class="text-sm font-semibold text-white">OpenRouter (:free Models) <span class="text-[10px] px-1.5 py-0.5 rounded bg-pink-500/20 text-pink-300 ml-1">OPEN SOURCE</span></div>
+                  <p class="text-xs text-slate-400 mt-0.5">Access multiple 100% free open-source models (Llama, Qwen, DeepSeek) with a free key from openrouter.ai.</p>
+                </div>
+              </label>
+            </div>
+
+            <div id="api-key-box" class="space-y-2 hidden">
+              <label class="block text-xs text-slate-300 font-medium">Free API Key (Saved locally in your browser only)</label>
+              <input id="engine-api-key" type="password" placeholder="Paste your free API key here..." class="w-full bg-slate-900 border border-slate-700 rounded-xl px-3 py-2 text-sm text-white focus:outline-none focus:border-emerald-500" />
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1">
+              <button id="btn-save-engine" class="px-4 py-2 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition">
+                Save Engine Settings
+              </button>
+              <button id="btn-test-engine" class="px-4 py-2 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-semibold text-sm transition">
+                Test Live Agent
+              </button>
+            </div>
+            <div id="engine-test-output" class="hidden p-3 rounded-xl bg-slate-900 border border-slate-700 text-xs text-emerald-300 whitespace-pre-wrap"></div>
+          </div>
+
+          <!-- Why Free Tiers Beat Trials Guide -->
+          <div class="glass-card rounded-2xl p-5 space-y-4">
+            <h3 class="text-sm font-semibold text-white flex items-center gap-2">
+              <i data-lucide="award" class="w-4 h-4 text-amber-400"></i> Trial Agents vs. Permanent Free Stack
+            </h3>
+            <div class="space-y-3 text-xs text-slate-300 leading-relaxed">
+              <div class="p-3 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+                <div class="font-semibold text-emerald-300 mb-1">1. Best Cloud Route (Zero Paisa, Zero Expiry)</div>
+                <p><strong>Google AI Studio (Gemini)</strong> + <strong>Groq</strong> + <strong>OpenRouter (:free)</strong> teeno permanent free tiers dete hain — koi credit card nahi lagta aur trial ki tarah 7 din baad expire nahi hote.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+                <div class="font-semibold text-indigo-300 mb-1">2. Best PC / Offline Route (100% Unlimited Forever)</div>
+                <p>Agar aapke paas PC/Laptop hai (8GB+ RAM), to <strong>Ollama</strong> (<code>ollama.com</code>) install kar ke <code>ollama run llama3.2</code> ya <code>qwen2.5</code> chalayein, aur <strong>n8n</strong> (self-hosted free) ke saath connect kar dein — zero API limits, zero internet bill.</p>
+              </div>
+              <div class="p-3 rounded-xl bg-slate-900 border border-slate-800">
+                <div class="font-semibold text-white mb-1">3. Free Replacements for Video's Paid Tools</div>
+                <ul class="space-y-1 text-slate-400 list-disc pl-4">
+                  <li><strong>Claude ($20+/mo)</strong> → Gemini Free Tier / Groq Llama 3.3</li>
+                  <li><strong>ElevenLabs Voice Calls</strong> → WhatsApp/Telegram instant auto-reply + callback script</li>
+                  <li><strong>Higgsfield Video Ads</strong> → AI Short-Form Script + CapCut Free templates</li>
+                  <li><strong>Paid CRM + Invoicing</strong> → Yeh Built-in Company Brain OS (100% Free)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+
+    </main>
+  </div>
+
+  <!-- Modal for Editing Approval or Viewing Invoice -->
+  <div id="modal-overlay" class="fixed inset-0 z-50 bg-black/70 backdrop-blur-sm hidden items-center justify-center p-4">
+    <div class="bg-surface border border-slate-700 rounded-2xl max-w-2xl w-full max-h-[85vh] flex flex-col shadow-2xl">
+      <div class="flex items-center justify-between px-5 py-4 border-b border-slate-800">
+        <h3 id="modal-title" class="text-base font-bold text-white">Modal</h3>
+        <button id="modal-close" class="p-1.5 rounded-lg text-slate-400 hover:text-white hover:bg-slate-800">
+          <i data-lucide="x" class="w-4 h-4"></i>
+        </button>
+      </div>
+      <div id="modal-body" class="p-5 overflow-y-auto scrollbar-thin flex-1"></div>
+      <div id="modal-footer" class="px-5 py-3.5 border-t border-slate-800 flex justify-end gap-2"></div>
+    </div>
+  </div>
+
+  <script>
+    const STORAGE_KEY = 'company_brain_os_v1';
+
+    const DEPARTMENTS = [
+      { id: 'sales', name: 'Sales', agents: 24, color: 'emerald', icon: 'phone-call', desc: 'Lead scoring, 60s callback scripts & follow-ups', tab: 'sales' },
+      { id: 'deals', name: 'Deals', agents: 16, color: 'indigo', icon: 'handshake', desc: 'Proposals, pricing quotes & close handoffs', tab: 'sales' },
+      { id: 'marketing', name: 'Marketing', agents: 28, color: 'pink', icon: 'megaphone', desc: 'Winning hooks, Reels scripts & ad budgets', tab: 'marketing' },
+      { id: 'operations', name: 'Operations', agents: 22, color: 'cyan', icon: 'kanban', desc: 'Auto project setup, tasks & client kickoffs', tab: 'operations' },
+      { id: 'intelligence', name: 'Intelligence', agents: 14, color: 'amber', icon: 'file-bar-chart-2', desc: 'Monday 1-page brief, risks & revenue radar', tab: 'brief-view' },
+      { id: 'customers', name: 'Customers', agents: 18, color: 'violet', icon: 'heart-handshake', desc: 'Onboarding packs, check-ins & referrals', tab: 'customers' },
+      { id: 'backoffice', name: 'Back Office', agents: 15, color: 'slate', icon: 'briefcase', desc: 'Auto-invoicing, payment reminders & SOPs', tab: 'customers' }
+    ];
+
+    const DEFAULT_STATE = {
+      brain: {
+        companyName: 'Apex Digital Solutions',
+        currency: 'PKR',
+        industry: 'B2B Web, App & AI Automation Agency (Local & Global SMBs)',
+        sops: [
+          'Respond to every inbound lead within 60 seconds with a tailored solution.',
+          'Require 50% advance payment before project kickoff.',
+          'Every closed deal triggers Marketing hook analysis and Operations onboarding.',
+          'Never send an external email, ad, or invoice without owner approval.'
+        ]
+      },
+      services: [
+        { id: 'svc-1', name: 'Business Website & Lead Funnel', price: 85000 },
+        { id: 'svc-2', name: 'AI WhatsApp & Sales Automation', price: 120000 },
+        { id: 'svc-3', name: 'Mobile App MVP (Android/iOS)', price: 250000 },
+        { id: 'svc-4', name: 'Monthly Growth & Ad Management', price: 60000 }
+      ],
+      leads: [
+        { id: 'lead-1', name: 'Bilal Ahmed', company: 'Karachi Textiles Co.', service: 'AI WhatsApp & Sales Automation', budget: 120000, score: 'Hot', stage: 'Proposal', createdAt: 'Today, 10:15 AM' },
+        { id: 'lead-2', name: 'Sana Tariq', company: 'Glow Skincare Studio', service: 'Business Website & Lead Funnel', budget: 85000, score: 'Warm', stage: 'Qualified', createdAt: 'Yesterday' },
+        { id: 'lead-3', name: 'Usman Raza', company: 'Metro Logistics', service: 'Mobile App MVP (Android/iOS)', budget: 250000, score: 'Hot', stage: 'Won', createdAt: '3 days ago' }
+      ],
+      projects: [
+        {
+          id: 'proj-1',
+          client: 'Usman Raza (Metro Logistics)',
+          service: 'Mobile App MVP (Android/iOS)',
+          owner: 'Lead Dev Team',
+          budget: 250000,
+          status: 'In Progress',
+          tasks: [
+            { text: 'Send Client Kickoff & Requirement Form', done: true },
+            { text: 'Architecture & UI Wireframe Approval', done: true },
+            { text: 'Core Build & QA Testing', done: false },
+            { text: 'Final Delivery & Remaining 50% Invoice', done: false }
+          ]
+        }
+      ],
+      invoices: [
+        { id: 'INV-1001', client: 'Usman Raza (Metro Logistics)', service: 'Mobile App MVP — 50% Advance', amount: 125000, status: 'Paid', date: '2026-12-03' },
+        { id: 'INV-1002', client: 'Usman Raza (Metro Logistics)', service: 'Mobile App MVP — Milestone 2', amount: 125000, status: 'Pending', date: '2026-12-06' }
+      ],
+      approvals: [
+        {
+          id: 'apr-1',
+          dept: 'Sales',
+          agent: '60s Instant Follow-Up Agent',
+          title: 'Follow-up & Meeting Invite for Bilal Ahmed (Karachi Textiles Co.)',
+          content: 'Assalam-o-Alaikum Bilal,\n\nThanks for reaching out to Apex Digital Solutions regarding AI WhatsApp & Sales Automation.\n\nBased on your requirement (Budget: PKR 120,000), we can automate lead capture, instant replies, and CRM logging within 10 business days. Would tomorrow at 3:00 PM work for a quick 15-minute demo call?\n\nBest regards,\nApex Digital Solutions',
+          status: 'pending',
+          timestamp: 'Just now',
+          meta: { type: 'sales_followup', leadId: 'lead-1' }
+        }
+      ],
+      marketingHistory: [],
+      activity: [
+        { text: 'Sales Agent scored Bilal Ahmed as HOT and queued a 60s follow-up.', dept: 'Sales', time: 'Just now' },
+        { text: 'Operations Agent auto-created Metro Logistics project from Won Deal.', dept: 'Operations', time: '2h ago' },
+        { text: 'Back Office marked INV-1001 (PKR 125,000) as Paid.', dept: 'Back Office', time: '1d ago' }
+      ],
+      engine: {
+        provider: 'builtin',
+        apiKey: ''
+      },
+      customBriefText: ''
+    };
+
+    let state = loadState();
+    let activeView = 'dashboard';
+    let activeDeptTab = 'sales';
+    let revenueChartInstance = null;
+
+    function loadState() {
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (raw) {
+          const parsed = JSON.parse(raw);
+          return Object.assign({}, DEFAULT_STATE, parsed, {
+            brain: Object.assign({}, DEFAULT_STATE.brain, parsed.brain || {}),
+            engine: Object.assign({}, DEFAULT_STATE.engine, parsed.engine || {})
+          });
+        }
+      } catch (e) { /* storage unavailable */ }
+      return JSON.parse(JSON.stringify(DEFAULT_STATE));
+    }
+
+    function saveState() {
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) { /* ignore quota/sandbox errors */ }
+    }
+
+    function formatMoney(num) {
+      const n = Number(num) || 0;
+      const c = state.brain.currency || 'PKR';
+      const symbol = c === 'USD' ? '$' : c === 'EUR' ? '€' : c === 'GBP' ? '£' : 'PKR ';
+      return symbol + n.toLocaleString('en-US');
+    }
+
+    function showToast(message, type = 'success') {
+      const container = document.getElementById('toast-container');
+      const el = document.createElement('div');
+      const colors = type === 'error'
+        ? 'bg-rose-950/95 border-rose-500/50 text-rose-100'
+        : type === 'info'
+        ? 'bg-indigo-950/95 border-indigo-500/50 text-indigo-100'
+        : 'bg-emerald-950/95 border-emerald-500/50 text-emerald-100';
+      el.className = `pointer-events-auto px-4 py-3 rounded-xl border text-xs font-medium shadow-xl backdrop-blur transition-all duration-200 ${colors}`;
+      el.textContent = message;
+      container.appendChild(el);
+      setTimeout(() => {
+        el.style.opacity = '0';
+        setTimeout(() => el.remove(), 220);
+      }, 3200);
+    }
+
+    function copyText(text) {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        navigator.clipboard.writeText(text).then(() => showToast('Copied to clipboard!')).catch(() => fallbackCopy(text));
+      } else {
+        fallbackCopy(text);
+      }
+    }
+
+    function fallbackCopy(text) {
+      const ta = document.createElement('textarea');
+      ta.value = text;
+      ta.style.position = 'fixed';
+      ta.style.opacity = '0';
+      document.body.appendChild(ta);
+      ta.select();
+      try { document.execCommand('copy'); showToast('Copied to clipboard!'); } catch (e) { showToast('Copy failed', 'error'); }
+      ta.remove();
+    }
+
+    function addActivity(dept, text) {
+      state.activity.unshift({ dept, text, time: 'Just now' });
+      if (state.activity.length > 25) state.activity.pop();
+    }
+
+    async function runAIAgent(systemRole, userPrompt, fallbackGenerator) {
+      const provider = state.engine.provider || 'builtin';
+      const apiKey = (state.engine.apiKey || '').trim();
+      const brainContext = `Company: ${state.brain.companyName}\nIndustry: ${state.brain.industry}\nCurrency: ${state.brain.currency}\nServices:\n${state.services.map(s => `- ${s.name}: ${formatMoney(s.price)}`).join('\n')}\nSOPs:\n${state.brain.sops.map(s => `- ${s}`).join('\n')}`;
+
+      if (provider === 'builtin' || !apiKey) {
+        return { text: fallbackGenerator(), engineUsed: 'Built-in Free Engine' };
+      }
+
+      try {
+        if (provider === 'gemini') {
+          const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash:generateContent?key=${encodeURIComponent(apiKey)}`;
+          const res = await fetch(url, {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({
+              contents: [{ parts: [{ text: `${systemRole}\n\nCOMPANY BRAIN:\n${brainContext}\n\nTASK:\n${userPrompt}\n\nRespond concisely and ready to send.` }] }]
+            })
+          });
+          if (!res.ok) throw new Error('Gemini API error ' + res.status);
+          const data = await res.json();
+          const out = data?.candidates?.[0]?.content?.parts?.[0]?.text;
+          if (out) return { text: out.trim(), engineUsed: 'Gemini Free Tier' };
+        } else if (provider === 'groq') {
+          const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              model: 'llama-3.3-70b-versatile',
+              messages: [
+                { role: 'system', content: `${systemRole}\n\nCOMPANY BRAIN:\n${brainContext}` },
+                { role: 'user', content: userPrompt }
+              ]
+            })
+          });
+          if (!res.ok) throw new Error('Groq API error ' + res.status);
+          const data = await res.json();
+          const out = data?.choices?.[0]?.message?.content;
+          if (out) return { text: out.trim(), engineUsed: 'Groq Llama 3.3 Free' };
+        } else if (provider === 'openrouter') {
+          const res = await fetch('https://openrouter.ai/api/v1/chat/completions', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json', 'Authorization': `Bearer ${apiKey}` },
+            body: JSON.stringify({
+              model: 'meta-llama/llama-3.3-70b-instruct:free',
+              messages: [
+                { role: 'system', content: `${systemRole}\n\nCOMPANY BRAIN:\n${brainContext}` },
+                { role: 'user', content: userPrompt }
+              ]
+            })
+          });
+          if (!res.ok) throw new Error('OpenRouter API error ' + res.status);
+          const data = await res.json();
+          const out = data?.choices?.[0]?.message?.content;
+          if (out) return { text: out.trim(), engineUsed: 'OpenRouter :free' };
+        }
+      } catch (err) {
+        showToast(`Live API fallback (${err.message}) — used Built-in Free Engine.`, 'info');
+      }
+      return { text: fallbackGenerator(), engineUsed: 'Built-in Free Engine (Fallback)' };
+    }
+
+    function switchView(viewId) {
+      activeView = viewId;
+      document.querySelectorAll('.app-view').forEach(el => el.classList.add('hidden'));
+      const target = document.getElementById(`view-${viewId}`);
+      if (target) target.classList.remove('hidden');
+
+      document.querySelectorAll('.nav-btn').forEach(btn => {
+        if (btn.dataset.view === viewId) {
+          btn.classList.add('nav-active');
+        } else {
+          btn.classList.remove('nav-active');
+        }
+      });
+
+      closeMobileDrawer();
+      renderAll();
+    }
+
+    function switchDeptTab(tabId) {
+      activeDeptTab = tabId;
+      document.querySelectorAll('.dept-panel').forEach(p => p.classList.add('hidden'));
+      const panel = document.getElementById(`dept-panel-${tabId}`);
+      if (panel) panel.classList.remove('hidden');
+
+      document.querySelectorAll('.dept-tab').forEach(btn => {
+        if (btn.dataset.dept === tabId) {
+          btn.classList.add('bg-emerald-500', 'text-slate-950');
+          btn.classList.remove('text-slate-400', 'hover:text-white');
+        } else {
+          btn.classList.remove('bg-emerald-500', 'text-slate-950');
+          btn.classList.add('text-slate-400', 'hover:text-white');
+        }
+      });
+    }
+
+    function renderAll() {
+      renderHeaderAndBadges();
+      renderDashboard();
+      renderApprovals();
+      renderDepartmentControls();
+      renderBrain();
+      renderBrief();
+      renderEngineSettings();
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function renderHeaderAndBadges() {
+      const pendingCount = state.approvals.filter(a => a.status === 'pending').length;
+      document.getElementById('sidebar-pending-badge').textContent = pendingCount;
+      document.getElementById('mobile-pending-count').textContent = pendingCount;
+      document.getElementById('dash-company-pill').textContent = state.brain.companyName;
+
+      const labels = {
+        builtin: 'Built-in Smart Engine',
+        gemini: 'Google Gemini (Free)',
+        groq: 'Groq Llama 3.3 (Free)',
+        openrouter: 'OpenRouter (:free)'
+      };
+      const engLabel = labels[state.engine.provider] || 'Built-in Smart Engine';
+      document.getElementById('sidebar-engine-name').textContent = engLabel;
+      document.getElementById('mobile-engine-label').textContent = engLabel;
+    }
+
+    function renderDashboard() {
+      const pendingCount = state.approvals.filter(a => a.status === 'pending').length;
+      const openLeads = state.leads.filter(l => l.stage !== 'Won');
+      const pipelineTotal = openLeads.reduce((sum, l) => sum + (Number(l.budget) || 0), 0);
+      const revenueTotal = state.invoices.reduce((sum, inv) => sum + (Number(inv.amount) || 0), 0);
+
+      document.getElementById('kpi-pending').textContent = pendingCount;
+      document.getElementById('kpi-pipeline').textContent = formatMoney(pipelineTotal);
+      document.getElementById('kpi-leads-count').textContent = `${openLeads.length} active leads`;
+      document.getElementById('kpi-revenue').textContent = formatMoney(revenueTotal);
+      document.getElementById('kpi-projects-count').textContent = `${state.projects.length} active projects`;
+      document.getElementById('chart-currency-badge').textContent = state.brain.currency;
+
+      const deptGrid = document.getElementById('departments-grid');
+      deptGrid.innerHTML = DEPARTMENTS.map(d => `
+        <button data-launch-dept="${d.tab}" class="dept-card-btn text-left glass-card hover:border-emerald-500/45 rounded-2xl p-4 transition group flex flex-col justify-between">
+          <div class="flex items-start justify-between gap-2">
+            <div class="w-9 h-9 rounded-xl bg-slate-800/90 border border-slate-700 flex items-center justify-center text-emerald-400 group-hover:scale-105 transition">
+              <i data-lucide="${d.icon}" class="w-4 h-4"></i>
+            </div>
+            <span class="text-[11px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${d.agents} agents</span>
+          </div>
+          <div class="mt-3">
+            <div class="text-sm font-bold text-white flex items-center justify-between">
+              <span>${d.name}</span>
+              <i data-lucide="arrow-right" class="w-3.5 h-3.5 text-slate-500 group-hover:text-emerald-400 transition"></i>
+            </div>
+            <p class="text-xs text-slate-400 mt-1 leading-relaxed">${d.desc}</p>
+          </div>
+        </button>
+      `).join('');
+
+      const feed = document.getElementById('activity-feed');
+      feed.innerHTML = state.activity.map(item => `
+        <div class="p-2.5 rounded-xl bg-slate-900/80 border border-slate-800/80 text-xs">
+          <div class="flex items-center justify-between mb-1">
+            <span class="font-semibold text-emerald-400">${escapeHtml(item.dept)}</span>
+            <span class="text-[10px] text-slate-500">${escapeHtml(item.time)}</span>
+          </div>
+          <p class="text-slate-300 leading-snug">${escapeHtml(item.text)}</p>
+        </div>
+      `).join('');
+
+      renderRevenueChart();
+    }
+
+    function renderRevenueChart() {
+      const ctx = document.getElementById('revenueChart');
+      if (!ctx || typeof Chart === 'undefined') return;
+
+      const stages = ['New', 'Qualified', 'Proposal', 'Won'];
+      const totals = stages.map(st =>
+        state.leads.filter(l => l.stage === st).reduce((s, l) => s + (Number(l.budget) || 0), 0)
+      );
+
+      if (revenueChartInstance) {
+        revenueChartInstance.data.datasets[0].data = totals;
+        revenueChartInstance.update();
+        return;
+      }
+
+      revenueChartInstance = new Chart(ctx, {
+        type: 'bar',
+        data: {
+          labels: stages,
+          datasets: [{
+            label: 'Value',
+            data: totals,
+            backgroundColor: ['#64748b', '#6366f1', '#f59e0b', '#10b981'],
+            borderRadius: 8,
+            maxBarThickness: 46
+          }]
+        },
+        options: {
+          responsive: true,
+          maintainAspectRatio: false,
+          plugins: {
+            legend: { display: false },
+            tooltip: {
+              callbacks: {
+                label: (c) => formatMoney(c.parsed.y)
+              }
+            }
+          },
+          scales: {
+            x: { grid: { display: false }, ticks: { color: '#94a3b8', font: { size: 11 } } },
+            y: { grid: { color: 'rgba(51,65,85,0.4)' }, ticks: { color: '#94a3b8', font: { size: 11 } } }
+          }
+        }
+      });
+    }
+
+    function renderApprovals() {
+      const filter = document.getElementById('approval-filter-status').value;
+      const list = document.getElementById('approvals-list');
+      const items = state.approvals.filter(a => filter === 'all' ? true : a.status === filter);
+
+      if (!items.length) {
+        list.innerHTML = `
+          <div class="glass-card rounded-2xl p-8 text-center">
+            <div class="w-12 h-12 rounded-2xl bg-emerald-500/10 border border-emerald-500/20 text-emerald-400 flex items-center justify-center mx-auto mb-3">
+              <i data-lucide="check-circle-2" class="w-6 h-6"></i>
+            </div>
+            <div class="text-sm font-semibold text-white">No ${filter === 'all' ? '' : filter} items in the queue</div>
+            <p class="text-xs text-slate-400 mt-1">Run any Sales, Marketing, Operations, or Back Office agent to queue new actions here.</p>
+          </div>
+        `;
+        return;
+      }
+
+      list.innerHTML = items.map(a => {
+        const badge = a.status === 'approved'
+          ? 'bg-emerald-500/15 text-emerald-300 border-emerald-500/30'
+          : a.status === 'rejected'
+          ? 'bg-rose-500/15 text-rose-300 border-rose-500/30'
+          : 'bg-amber-500/15 text-amber-300 border-amber-500/30';
+
+        return `
+          <div class="glass-card rounded-2xl p-5 space-y-3">
+            <div class="flex flex-wrap items-start justify-between gap-2">
+              <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                  <span class="text-[11px] font-bold uppercase tracking-wider px-2 py-0.5 rounded-md bg-indigo-500/15 text-indigo-300 border border-indigo-500/25">${escapeHtml(a.dept)}</span>
+                  <span class="text-xs text-slate-400">${escapeHtml(a.agent)} • ${escapeHtml(a.timestamp)}</span>
+                </div>
+                <h4 class="text-sm font-bold text-white">${escapeHtml(a.title)}</h4>
+              </div>
+              <span class="text-[11px] font-semibold uppercase px-2.5 py-1 rounded-full border ${badge}">${escapeHtml(a.status)}</span>
+            </div>
+            <pre class="p-3.5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(a.content)}</pre>
+            <div class="flex flex-wrap items-center gap-2 pt-1">
+              ${a.status === 'pending' ? `
+                <button data-approve-id="${a.id}" class="px-3.5 py-1.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="check" class="w-3.5 h-3.5"></i> Approve & Execute
+                </button>
+                <button data-edit-approval="${a.id}" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-200 font-medium text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="pencil" class="w-3.5 h-3.5"></i> Edit
+                </button>
+                <button data-reject-id="${a.id}" class="px-3 py-1.5 rounded-xl bg-rose-500/15 hover:bg-rose-500/25 border border-rose-500/30 text-rose-300 font-medium text-xs flex items-center gap-1.5 transition">
+                  <i data-lucide="x" class="w-3.5 h-3.5"></i> Reject
+                </button>
+              ` : ''}
+              <button data-copy-approval="${a.id}" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 border border-slate-700 text-slate-300 font-medium text-xs flex items-center gap-1.5 transition ml-auto">
+                <i data-lucide="copy" class="w-3.5 h-3.5"></i> Copy Output
+              </button>
+            </div>
+          </div>
+        `;
+      }).join('');
+    }
+
+    function renderDepartmentControls() {
+      const svcOptions = state.services.map(s => `<option value="${escapeHtml(s.name)}">${escapeHtml(s.name)} (${formatMoney(s.price)})</option>`).join('');
+      const leadSvc = document.getElementById('lead-service');
+      const mktSvc = document.getElementById('mkt-service');
+      if (leadSvc) leadSvc.innerHTML = svcOptions;
+      if (mktSvc) mktSvc.innerHTML = svcOptions;
+
+      const csClient = document.getElementById('cs-client');
+      if (csClient) {
+        const clientNames = [...new Set([...state.projects.map(p => p.client), ...state.leads.map(l => `${l.name} (${l.company})`)])];
+        csClient.innerHTML = clientNames.map(c => `<option value="${escapeHtml(c)}">${escapeHtml(c)}</option>`).join('');
+      }
+
+      const leadsBox = document.getElementById('leads-table-container');
+      leadsBox.innerHTML = state.leads.map(l => {
+        const scoreColor = l.score === 'Hot' ? 'text-rose-300 bg-rose-500/15 border-rose-500/30' : l.score === 'Warm' ? 'text-amber-300 bg-amber-500/15 border-amber-500/30' : 'text-slate-300 bg-slate-700/40 border-slate-600';
+        const isWon = l.stage === 'Won';
+        return `
+          <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+            <div>
+              <div class="flex flex-wrap items-center gap-2">
+                <span class="text-sm font-bold text-white">${escapeHtml(l.name)}</span>
+                <span class="text-xs text-slate-400">• ${escapeHtml(l.company)}</span>
+                <span class="text-[10px] font-bold px-2 py-0.5 rounded-full border ${scoreColor}">${escapeHtml(l.score)}</span>
+                <span class="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-slate-800 text-slate-300">${escapeHtml(l.stage)}</span>
+              </div>
+              <div class="text-xs text-slate-400 mt-1">${escapeHtml(l.service)} • <span class="text-emerald-400 font-semibold">${formatMoney(l.budget)}</span></div>
+            </div>
+            <div class="flex flex-wrap gap-2">
+              <button data-run-sales-lead="${l.id}" class="px-3 py-1.5 rounded-lg bg-indigo-500/20 hover:bg-indigo-500/30 border border-indigo-500/30 text-indigo-200 text-xs font-semibold transition">
+                Draft Follow-Up
+              </button>
+              ${!isWon ? `
+                <button data-win-lead="${l.id}" class="px-3 py-1.5 rounded-lg bg-emerald-500 hover:bg-emerald-400 text-slate-950 text-xs font-semibold transition">
+                  Mark Won → Trigger Ops
+                </button>
+              ` : `<span class="px-2.5 py-1.5 rounded-lg bg-emerald-500/15 text-emerald-300 text-xs font-semibold">Deal Closed ✓</span>`}
+            </div>
+          </div>
+        `;
+      }).join('');
+
+      const mktHist = document.getElementById('marketing-history');
+      if (state.marketingHistory.length) {
+        mktHist.innerHTML = `<h3 class="text-sm font-semibold text-white">Recent Campaigns Generated</h3>` + state.marketingHistory.map(m => `
+          <div class="glass-card rounded-2xl p-4 space-y-2">
+            <div class="flex items-center justify-between text-xs">
+              <span class="font-semibold text-pink-300">${escapeHtml(m.channel)} — ${escapeHtml(m.service)}</span>
+              <span class="text-slate-400">${escapeHtml(m.time)}</span>
+            </div>
+            <pre class="text-xs text-slate-300 whitespace-pre-wrap font-sans bg-slate-950/70 p-3 rounded-xl border border-slate-800">${escapeHtml(m.text)}</pre>
+          </div>
+        `).join('');
+      } else {
+        mktHist.innerHTML = '';
+      }
+
+      const projList = document.getElementById('projects-list');
+      projList.innerHTML = state.projects.map(p => {
+        const doneCount = p.tasks.filter(t => t.done).length;
+        const pct = p.tasks.length ? Math.round((doneCount / p.tasks.length) * 100) : 0;
+        return `
+          <div class="p-4 rounded-xl bg-slate-900/90 border border-slate-800 space-y-3">
+            <div class="flex items-start justify-between gap-2">
+              <div>
+                <div class="text-sm font-bold text-white">${escapeHtml(p.client)}</div>
+                <div class="text-xs text-slate-400">${escapeHtml(p.service)} • ${formatMoney(p.budget)}</div>
+              </div>
+              <span class="text-xs font-bold text-cyan-300">${pct}%</span>
+            </div>
+            <div class="w-full h-1.5 rounded-full bg-slate-800 overflow-hidden">
+              <div class="h-full bg-gradient-to-r from-cyan-400 to-emerald-400 transition-all" style="width:${pct}%"></div>
+            </div>
+            <div class="space-y-1.5">
+              ${p.tasks.map((t, idx) => `
+                <label class="flex items-center gap-2 text-xs cursor-pointer ${t.done ? 'text-slate-500 line-through' : 'text-slate-200'}">
+                  <input type="checkbox" data-proj-id="${p.id}" data-task-idx="${idx}" ${t.done ? 'checked' : ''} class="proj-task-cb accent-emerald-500 rounded" />
+                  <span>${escapeHtml(t.text)}</span>
+                </label>
+              `).join('')}
+            </div>
+            <button data-kickoff-proj="${p.id}" class="w-full py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 border border-slate-700 text-xs font-semibold text-slate-200 transition">
+              Run Kickoff + Auto-Invoice Agent
+            </button>
+          </div>
+        `;
+      }).join('');
+
+      const invList = document.getElementById('invoices-list');
+      invList.innerHTML = state.invoices.map(inv => `
+        <div class="p-3.5 rounded-xl bg-slate-900/90 border border-slate-800 flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <div class="flex items-center gap-2">
+              <span class="text-xs font-bold text-white">${escapeHtml(inv.id)}</span>
+              <span class="text-[10px] px-2 py-0.5 rounded-full font-semibold ${inv.status === 'Paid' ? 'bg-emerald-500/15 text-emerald-300' : 'bg-amber-500/15 text-amber-300'}">${escapeHtml(inv.status)}</span>
+            </div>
+            <div class="text-xs text-slate-400 mt-0.5">${escapeHtml(inv.client)} — ${escapeHtml(inv.service)}</div>
+            <div class="text-xs font-bold text-emerald-400 mt-0.5">${formatMoney(inv.amount)} • ${escapeHtml(inv.date)}</div>
+          </div>
+          <div class="flex gap-1.5">
+            <button data-view-inv="${inv.id}" class="px-2.5 py-1.5 rounded-lg bg-slate-800 hover:bg-slate-700 text-xs text-slate-200 font-medium">View</button>
+            ${inv.status !== 'Paid' ? `<button data-pay-inv="${inv.id}" class="px-2.5 py-1.5 rounded-lg bg-emerald-500/20 hover:bg-emerald-500/30 border border-emerald-500/30 text-xs text-emerald-300 font-semibold">Mark Paid</button>` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function renderBrain() {
+      document.getElementById('brain-company-name').value = state.brain.companyName;
+      document.getElementById('brain-currency').value = state.brain.currency;
+      document.getElementById('brain-industry').value = state.brain.industry;
+      document.getElementById('brain-sops').value = state.brain.sops.join('\n');
+
+      const svcList = document.getElementById('services-list');
+      svcList.innerHTML = state.services.map(s => `
+        <div class="flex items-center justify-between p-3 rounded-xl bg-slate-900 border border-slate-800">
+          <div>
+            <div class="text-xs font-semibold text-white">${escapeHtml(s.name)}</div>
+            <div class="text-xs text-emerald-400 font-bold mt-0.5">${formatMoney(s.price)}</div>
+          </div>
+          <button data-del-svc="${s.id}" class="p-1.5 rounded-lg text-slate-400 hover:text-rose-400 hover:bg-rose-500/10 transition" aria-label="Remove service">
+            <i data-lucide="trash-2" class="w-4 h-4"></i>
+          </button>
+        </div>
+      `).join('');
+    }
+
+    function buildDefaultBriefText() {
+      const paidTotal = state.invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + Number(i.amount), 0);
+      const pendingInv = state.invoices.filter(i => i.status !== 'Paid');
+      const pendingInvTotal = pendingInv.reduce((s, i) => s + Number(i.amount), 0);
+      const hotLeads = state.leads.filter(l => l.score === 'Hot' && l.stage !== 'Won');
+      const pendingApprovals = state.approvals.filter(a => a.status === 'pending').length;
+
+      return `MONDAY 1-PAGE EXECUTIVE BRIEF — ${state.brain.companyName.toUpperCase()}
+============================================================
+
+1. WHERE THE MONEY CAME FROM
+• Collected Revenue (Paid Invoices): ${formatMoney(paidTotal)}
+• Closed Deals Active in Operations: ${state.projects.length} project(s)
+• Uncollected / Pending Invoices: ${formatMoney(pendingInvTotal)} (${pendingInv.length} invoice(s))
+
+2. WHAT'S AT RISK
+• ${pendingApprovals} agent draft(s) waiting in your Approval Queue (leads cool down if delayed).
+• ${hotLeads.length} HOT lead(s) still open in pipeline: ${hotLeads.length ? hotLeads.map(l => `${l.name} (${formatMoney(l.budget)})`).join(', ') : 'None — pipeline is clear!'}.
+• ${pendingInv.length ? `Follow up on unpaid invoices totaling ${formatMoney(pendingInvTotal)} via Back Office Agent.` : 'All invoices collected on time.'}
+
+3. TOP 3 ACTIONS FOR THIS WEEK
+1) Clear the Approval Queue so Sales follow-ups and client kickoffs go out immediately.
+2) Run the Marketing Multiplier Agent on your highest-value service (${state.services[0]?.name || 'Core Offer'}) to generate 3 short-form video scripts.
+3) Complete open Operations milestones to unlock final milestone invoicing.`;
+    }
+
+    function renderBrief() {
+      const card = document.getElementById('executive-brief-card');
+      const briefText = state.customBriefText || buildDefaultBriefText();
+      const paidTotal = state.invoices.filter(i => i.status === 'Paid').reduce((s, i) => s + Number(i.amount), 0);
+      const pendingInvTotal = state.invoices.filter(i => i.status !== 'Paid').reduce((s, i) => s + Number(i.amount), 0);
+      const pendingApprovals = state.approvals.filter(a => a.status === 'pending').length;
+
+      card.innerHTML = `
+        <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          <div class="p-4 rounded-xl bg-emerald-500/10 border border-emerald-500/25">
+            <div class="text-xs text-emerald-300 font-medium">Collected Revenue</div>
+            <div class="text-xl font-bold text-white mt-1">${formatMoney(paidTotal)}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-amber-500/10 border border-amber-500/25">
+            <div class="text-xs text-amber-300 font-medium">Pending Invoices</div>
+            <div class="text-xl font-bold text-white mt-1">${formatMoney(pendingInvTotal)}</div>
+          </div>
+          <div class="p-4 rounded-xl bg-indigo-500/10 border border-indigo-500/25">
+            <div class="text-xs text-indigo-300 font-medium">Awaiting Approval</div>
+            <div class="text-xl font-bold text-white mt-1">${pendingApprovals} action(s)</div>
+          </div>
+        </div>
+        <pre id="brief-text-content" class="p-5 rounded-xl bg-slate-950/80 border border-slate-800 text-xs sm:text-sm text-slate-200 whitespace-pre-wrap font-sans leading-relaxed">${escapeHtml(briefText)}</pre>
+      `;
+    }
+
+    function renderEngineSettings() {
+      document.querySelectorAll('input[name="ai-provider"]').forEach(r => {
+        r.checked = r.value === state.engine.provider;
+      });
+      const keyBox = document.getElementById('api-key-box');
+      if (state.engine.provider === 'builtin') {
+        keyBox.classList.add('hidden');
+      } else {
+        keyBox.classList.remove('hidden');
+      }
+      document.getElementById('engine-api-key').value = state.engine.apiKey || '';
+    }
+
+    async function triggerSalesAgentForLead(lead) {
+      showToast(`Sales Agent drafting 60s response for ${lead.name}...`, 'info');
+      const fallback = () => `Assalam-o-Alaikum ${lead.name},\n\nThank you for contacting ${state.brain.companyName} about "${lead.service}".\n\nI saw your request from ${lead.company} (Estimated Budget: ${formatMoney(lead.budget)}). Our team specializes in ${state.brain.industry} and can get this live quickly with clear milestones.\n\n[60-Second Call / WhatsApp Hook]\n"Hi ${lead.name}, this is ${state.brain.companyName} calling right back about ${lead.service}. We have 2 slots open this week—would you prefer a 10-min walkthrough today at 4 PM or tomorrow morning?"\n\nNext Step: Book 15-min discovery call & send 50% advance kickoff proposal.`;
+
+      const res = await runAIAgent(
+        'You are the Sales & 60-Second Response Agent. Write a crisp, persuasive follow-up message and 60-second call script.',
+        `Lead: ${lead.name} from ${lead.company}. Interested in: ${lead.service}. Budget: ${formatMoney(lead.budget)}.`,
+        fallback
+      );
+
+      state.approvals.unshift({
+        id: 'apr-' + Date.now(),
+        dept: 'Sales',
+        agent: `Sales Follow-Up Agent (${res.engineUsed})`,
+        title: `60s Callback & Follow-Up for ${lead.name} (${lead.company})`,
+        content: res.text,
+        status: 'pending',
+        timestamp: 'Just now',
+        meta: { type: 'sales_followup', leadId: lead.id }
+      });
+      addActivity('Sales', `Drafted 60s callback & follow-up for ${lead.name} (${lead.company}).`);
+      saveState();
+      renderAll();
+      showToast('Sales draft sent to Approval Queue!');
+    }
+
+    async function handleWinDeal(leadId) {
+      const lead = state.leads.find(l => l.id === leadId);
+      if (!lead || lead.stage === 'Won') return;
+      lead.stage = 'Won';
+
+      const projId = 'proj-' + Date.now();
+      const clientLabel = `${lead.name} (${lead.company})`;
+      state.projects.unshift({
+        id: projId,
+        client: clientLabel,
+        service: lead.service,
+        owner: 'Delivery Squad',
+        budget: lead.budget,
+        status: 'Kickoff Ready',
+        tasks: [
+          { text: 'Send Client Kickoff & Onboarding Form', done: false },
+          { text: 'Collect 50% Advance Invoice', done: false },
+          { text: `Execute ${lead.service} Core Deliverables`, done: false },
+          { text: 'Final QA, Handover & Balance Invoice', done: false }
+        ]
+      });
+
+      const invNum = 'INV-' + (1001 + state.invoices.length);
+      const advanceAmt = Math.round((Number(lead.budget) || 0) * 0.5);
+      state.invoices.unshift({
+        id: invNum,
+        client: clientLabel,
+        service: `${lead.service} — 50% Advance`,
+        amount: advanceAmt,
+        status: 'Pending',
+        date: new Date().toISOString().slice(0, 10)
+      });
+
+      state.approvals.unshift({
+        id: 'apr-' + Date.now(),
+        dept: 'Operations',
+        agent: 'Operations & Invoicing Agent',
+        title: `Project Kickoff & Advance Invoice (${invNum}) for ${clientLabel}`,
+        content: `Welcome aboard ${lead.name}!\n\nWe're excited to start "${lead.service}" for ${lead.company}.\n\nYour project workspace is now set up with ${state.brain.companyName}'s delivery team.\n• Advance Invoice (${invNum}): ${formatMoney(advanceAmt)} (50% advance per SOP)\n• Next Step: Reply with your brand assets / access details so we launch Day 1 tasks immediately.`,
+        status: 'pending',
+        timestamp: 'Just now',
+        meta: { type: 'ops_kickoff', projId }
+      });
+
+      addActivity('Deals → Operations', `Deal WON with ${clientLabel} (${formatMoney(lead.budget)}). Project & ${invNum} auto-created!`);
+      saveState();
+      renderAll();
+      showToast(`Deal Won! Operations project & ${invNum} created.`);
+    }
+
+    async function runDailyAutopilot() {
+      showToast('Running Daily Autopilot across Sales, Marketing & Intelligence...', 'info');
+      const topService = state.services[0] || { name: 'Core Service', price: 50000 };
+      const openLead = state.leads.find(l => l.stage !== 'Won');
+      if (openLead) {
+        await triggerSalesAgentForLead(openLead);
+      }
+      state.customBriefText = buildDefaultBriefText();
+      addActivity('Intelligence', `Daily Autopilot refreshed pipeline radar & Monday Brief for ${topService.name}.`);
+      saveState();
+      renderAll();
+      showToast('Daily Autopilot complete! Check your Approval Queue.');
+    }
+
+    function openModal(title, bodyHtml, footerHtml) {
+      document.getElementById('modal-title').textContent = title;
+      document.getElementById('modal-body').innerHTML = bodyHtml;
+      document.getElementById('modal-footer').innerHTML = footerHtml;
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.remove('hidden');
+      overlay.classList.add('flex');
+      if (window.lucide) lucide.createIcons();
+    }
+
+    function closeModal() {
+      const overlay = document.getElementById('modal-overlay');
+      overlay.classList.add('hidden');
+      overlay.classList.remove('flex');
+    }
+
+    function openMobileDrawer() {
+      document.getElementById('sidebar').classList.remove('-translate-x-full');
+      document.getElementById('mobile-drawer-overlay').classList.remove('hidden');
+    }
+
+    function closeMobileDrawer() {
+      document.getElementById('sidebar').classList.add('-translate-x-full');
+      document.getElementById('mobile-drawer-overlay').classList.add('hidden');
+    }
+
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    document.addEventListener('DOMContentLoaded', () => {
+      document.getElementById('main-nav').addEventListener('click', (e) => {
+        const btn = e.target.closest('.nav-btn');
+        if (btn && btn.dataset.view) switchView(btn.dataset.view);
+      });
+
+      document.getElementById('mobile-menu-toggle').addEventListener('click', openMobileDrawer);
+      document.getElementById('mobile-menu-close').addEventListener('click', closeMobileDrawer);
+      document.getElementById('mobile-drawer-overlay').addEventListener('click', closeMobileDrawer);
+      document.getElementById('mobile-approvals-shortcut').addEventListener('click', () => switchView('approvals'));
+
+      document.getElementById('modal-close').addEventListener('click', closeModal);
+      document.getElementById('modal-overlay').addEventListener('click', (e) => {
+        if (e.target.id === 'modal-overlay') closeModal();
+      });
+
+      document.getElementById('btn-quick-lead').addEventListener('click', () => {
+        switchView('departments');
+        switchDeptTab('sales');
+        document.getElementById('lead-name').focus();
+      });
+      document.getElementById('btn-run-full-cycle').addEventListener('click', runDailyAutopilot);
+
+      document.getElementById('departments-grid').addEventListener('click', (e) => {
+        const card = e.target.closest('[data-launch-dept]');
+        if (!card) return;
+        const target = card.dataset.launchDept;
+        if (target === 'brief-view') {
+          switchView('brief');
+        } else {
+          switchView('departments');
+          switchDeptTab(target);
+        }
+      });
+
+      document.getElementById('dept-subtabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.dept-tab');
+        if (btn && btn.dataset.dept) switchDeptTab(btn.dataset.dept);
+      });
+
+      document.getElementById('approval-filter-status').addEventListener('change', renderApprovals);
+      document.getElementById('btn-approve-all').addEventListener('click', () => {
+        let count = 0;
+        state.approvals.forEach(a => {
+          if (a.status === 'pending') { a.status = 'approved'; count++; }
+        });
+        if (count) {
+          addActivity('Owner', `Bulk-approved ${count} queued agent action(s).`);
+          saveState();
+          renderAll();
+          showToast(`Approved ${count} item(s)!`);
+        } else {
+          showToast('No pending items to approve.', 'info');
+        }
+      });
+
+      document.getElementById('approvals-list').addEventListener('click', (e) => {
+        const appBtn = e.target.closest('[data-approve-id]');
+        if (appBtn) {
+          const item = state.approvals.find(a => a.id === appBtn.dataset.approveId);
+          if (item) {
+            item.status = 'approved';
+            addActivity(item.dept, `Owner APPROVED: ${item.title}`);
+            saveState();
+            renderAll();
+            showToast('Approved & executed!');
+          }
+          return;
+        }
+        const rejBtn = e.target.closest('[data-reject-id]');
+        if (rejBtn) {
+          const item = state.approvals.find(a => a.id === rejBtn.dataset.rejectId);
+          if (item) {
+            item.status = 'rejected';
+            addActivity(item.dept, `Owner REJECTED: ${item.title}`);
+            saveState();
+            renderAll();
+            showToast('Draft rejected.', 'info');
+          }
+          return;
+        }
+        const copyBtn = e.target.closest('[data-copy-approval]');
+        if (copyBtn) {
+          const item = state.approvals.find(a => a.id === copyBtn.dataset.copyApproval);
+          if (item) copyText(item.content);
+          return;
+        }
+        const editBtn = e.target.closest('[data-edit-approval]');
+        if (editBtn) {
+          const item = state.approvals.find(a => a.id === editBtn.dataset.editApproval);
+          if (!item) return;
+          openModal(
+            'Edit Agent Output',
+            `<textarea id="modal-edit-textarea" rows="10" class="w-full bg-slate-900 border border-slate-700 rounded-xl p-3 text-xs text-white focus:outline-none focus:border-emerald-500">${escapeHtml(item.content)}</textarea>`,
+            `<button id="modal-cancel-btn" class="px-3 py-1.5 rounded-lg bg-slate-800 text-xs text-slate-300">Cancel</button>
+             <button id="modal-save-edit-btn" class="px-4 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs">Save Changes</button>`
+          );
+          document.getElementById('modal-cancel-btn').addEventListener('click', closeModal);
+          document.getElementById('modal-save-edit-btn').addEventListener('click', () => {
+            item.content = document.getElementById('modal-edit-textarea').value;
+            saveState();
+            renderAll();
+            closeModal();
+            showToast('Draft updated!');
+          });
+        }
+      });
+
+      document.getElementById('lead-form').addEventListener('submit', async (e) => {
+        e.preventDefault();
+        const name = document.getElementById('lead-name').value.trim();
+        const company = document.getElementById('lead-company').value.trim();
+        const service = document.getElementById('lead-service').value;
+        const budget = Number(document.getElementById('lead-budget').value) || 0;
+        if (!name || !company) return;
+
+        const score = budget >= 100000 ? 'Hot' : budget >= 50000 ? 'Warm' : 'Cold';
+        const lead = {
+          id: 'lead-' + Date.now(),
+          name, company, service, budget, score,
+          stage: 'Qualified',
+          createdAt: 'Just now'
+        };
+        state.leads.unshift(lead);
+        document.getElementById('lead-form').reset();
+        saveState();
+        renderAll();
+        await triggerSalesAgentForLead(lead);
+      });
+
+      document.getElementById('leads-table-container').addEventListener('click', async (e) => {
+        const draftBtn = e.target.closest('[data-run-sales-lead]');
+        if (draftBtn) {
+          const lead = state.leads.find(l => l.id === draftBtn.dataset.runSalesLead);
+          if (lead) await triggerSalesAgentForLead(lead);
+          return;
+        }
+        const winBtn = e.target.closest('[data-win-lead]');
+        if (winBtn) {
+          await handleWinDeal(winBtn.dataset.winLead);
+        }
+      });
+
+      document.getElementById('btn-run-marketing').addEventListener('click', async () => {
+        const service = document.getElementById('mkt-service').value;
+        const channel = document.getElementById('mkt-channel').value;
+        const lang = document.getElementById('mkt-lang').value;
+        showToast('Marketing Agent crafting campaign...', 'info');
+
+        const isUrdu = lang.includes('Roman Urdu');
+        const fallback = () => isUrdu
+          ? `[HOOK - 0 to 3s]\n"Kya aap abhi bhi manual kaam pe apna waqt aur paisa zaya kar rahe hain?"\n\n[BODY - ${channel}]\n${state.brain.companyName} aapke liye laya hai "${service}" — bina extra staff hire kiye apna business automate karein.\n• Fast setup aur transparent pricing\n• Har step pe aapka full control\n\n[CTA]\n"Comment 'START' karein ya WhatsApp pe message bhejein — free 15-min audit hasil karein!"\n\n[FREE BUDGET PLAN]\n• Organic Reels/Shorts: 3x/week ($0)\n• Retargeting Boost only on top-performing reel.`
+          : `[HOOK - 0 to 3s]\n"Stop losing leads while you sleep — here is how ${state.brain.companyName} automates ${service}."\n\n[BODY - ${channel}]\nOur top clients use ${service} to cut manual work and convert leads in under 60 seconds.\n• Built around your exact pricing & SOPs\n• Zero extra headcount required\n\n[CALL TO ACTION]\n"DM 'GROW' to get a free 15-minute blueprint tailored to your business."\n\n[BUDGET ALLOCATION]\n• 70% Organic Short-Form Video + LinkedIn/WhatsApp\n• 30% Boost only after a hook crosses 2x average watch time.`;
+
+        const res = await runAIAgent(
+          `You are the Marketing Multiplier Agent for ${state.brain.companyName}. Write in ${lang}.`,
+          `Create a high-converting ${channel} campaign for "${service}". Include Hook, Body, CTA, and zero-waste budget tips.`,
+          fallback
+        );
+
+        state.marketingHistory.unshift({ channel, service, text: res.text, time: 'Just now' });
+        state.approvals.unshift({
+          id: 'apr-' + Date.now(),
+          dept: 'Marketing',
+          agent: `Marketing Agent (${res.engineUsed})`,
+          title: `${channel} for ${service}`,
+          content: res.text,
+          status: 'pending',
+          timestamp: 'Just now'
+        });
+        addActivity('Marketing', `Generated ${channel} campaign for ${service}.`);
+        saveState();
+        renderAll();
+        showToast('Marketing campaign queued for Approval!');
+      });
+
+      document.getElementById('projects-list').addEventListener('change', (e) => {
+        if (!e.target.classList.contains('proj-task-cb')) return;
+        const proj = state.projects.find(p => p.id === e.target.dataset.projId);
+        const idx = Number(e.target.dataset.taskIdx);
+        if (proj && proj.tasks[idx]) {
+          proj.tasks[idx].done = e.target.checked;
+          saveState();
+          renderAll();
+        }
+      });
+
+      document.getElementById('projects-list').addEventListener('click', (e) => {
+        const btn = e.target.closest('[data-kickoff-proj]');
+        if (!btn) return;
+        const proj = state.projects.find(p => p.id === btn.dataset.kickoffProj);
+        if (!proj) return;
+        const invId = 'INV-' + (1001 + state.invoices.length);
+        const amt = Math.round((Number(proj.budget) || 0) * 0.5);
+        state.invoices.unshift({
+          id: invId,
+          client: proj.client,
+          service: `${proj.service} — Milestone Invoice`,
+          amount: amt,
+          status: 'Pending',
+          date: new Date().toISOString().slice(0, 10)
+        });
+        state.approvals.unshift({
+          id: 'apr-' + Date.now(),
+          dept: 'Operations',
+          agent: 'Operations & Invoicing Agent',
+          title: `Milestone Update & Invoice ${invId} for ${proj.client}`,
+          content: `Hi ${proj.client},\n\nQuick update on "${proj.service}": your project tasks are actively progressing.\n\nAttached Invoice: ${invId}\nAmount Due: ${formatMoney(amt)}\n\nPlease let us know if you have any feedback!\n— ${state.brain.companyName}`,
+          status: 'pending',
+          timestamp: 'Just now'
+        });
+        addActivity('Operations', `Generated ${invId} (${formatMoney(amt)}) & update for ${proj.client}.`);
+        saveState();
+        renderAll();
+        showToast(`Created ${invId} and queued client email!`);
+      });
+
+      document.getElementById('invoices-list').addEventListener('click', (e) => {
+        const payBtn = e.target.closest('[data-pay-inv]');
+        if (payBtn) {
+          const inv = state.invoices.find(i => i.id === payBtn.dataset.payInv);
+          if (inv) {
+            inv.status = 'Paid';
+            addActivity('Back Office', `Marked ${inv.id} (${formatMoney(inv.amount)}) as PAID.`);
+            saveState();
+            renderAll();
+            showToast(`${inv.id} marked as Paid!`);
+          }
+          return;
+        }
+        const viewBtn = e.target.closest('[data-view-inv]');
+        if (viewBtn) {
+          const inv = state.invoices.find(i => i.id === viewBtn.dataset.viewInv);
+          if (!inv) return;
+          const invoiceText = `INVOICE ${inv.id}\nFrom: ${state.brain.companyName}\nTo: ${inv.client}\nDate: ${inv.date}\nItem: ${inv.service}\nAmount: ${formatMoney(inv.amount)}\nStatus: ${inv.status}`;
+          openModal(
+            `Invoice ${inv.id}`,
+            `<div class="p-5 rounded-xl bg-slate-950 border border-slate-800 space-y-3 text-sm">
+              <div class="flex justify-between items-start border-b border-slate-800 pb-3">
+                <div>
+                  <div class="font-bold text-white text-base">${escapeHtml(state.brain.companyName)}</div>
+                  <div class="text-xs text-slate-400">${escapeHtml(state.brain.industry)}</div>
+                </div>
+                <div class="text-right">
+                  <div class="font-bold text-emerald-400">${escapeHtml(inv.id)}</div>
+                  <div class="text-xs text-slate-400">${escapeHtml(inv.date)}</div>
+                </div>
+              </div>
+              <div class="text-xs text-slate-300"><strong>Bill To:</strong> ${escapeHtml(inv.client)}</div>
+              <div class="flex justify-between py-2 border-y border-slate-800 text-xs">
+                <span>${escapeHtml(inv.service)}</span>
+                <span class="font-bold text-white">${formatMoney(inv.amount)}</span>
+              </div>
+              <div class="flex justify-between items-center pt-1">
+                <span class="text-xs text-slate-400">Status: <strong class="text-emerald-400">${escapeHtml(inv.status)}</strong></span>
+                <span class="text-base font-bold text-white">Total: ${formatMoney(inv.amount)}</span>
+              </div>
+            </div>`,
+            `<button id="modal-copy-inv" class="px-3.5 py-1.5 rounded-lg bg-emerald-500 text-slate-950 font-semibold text-xs">Copy Invoice Text</button>
+             <button id="modal-close-inv" class="px-3.5 py-1.5 rounded-lg bg-slate-800 text-slate-200 text-xs">Close</button>`
+          );
+          document.getElementById('modal-copy-inv').addEventListener('click', () => copyText(invoiceText));
+          document.getElementById('modal-close-inv').addEventListener('click', closeModal);
+        }
+      });
+
+      document.getElementById('btn-run-cs').addEventListener('click', async () => {
+        const client = document.getElementById('cs-client').value;
+        const action = document.getElementById('cs-action').value;
+        const fallback = () => `Hi ${client},\n\nThis is a quick ${action.toLowerCase()} from ${state.brain.companyName}.\n\nWe want to make sure everything is running smoothly and delivering measurable results. Reply with any questions or priorities for next week—we're right here to help!\n\nWarm regards,\nCustomer Success Team, ${state.brain.companyName}`;
+        const res = await runAIAgent('You are the Customer Success Agent.', `Draft a ${action} message for ${client}.`, fallback);
+        state.approvals.unshift({
+          id: 'apr-' + Date.now(),
+          dept: 'Customers',
+          agent: `Customer Success Agent (${res.engineUsed})`,
+          title: `${action} — ${client}`,
+          content: res.text,
+          status: 'pending',
+          timestamp: 'Just now'
+        });
+        addActivity('Customers', `Drafted ${action} for ${client}.`);
+        saveState();
+        renderAll();
+        showToast('Customer message queued for Approval!');
+      });
+
+      document.getElementById('btn-run-bo').addEventListener('click', async () => {
+        const task = document.getElementById('bo-task').value;
+        const unpaid = state.invoices.filter(i => i.status !== 'Paid');
+        const fallback = () => `BACK OFFICE REPORT — ${task}\n\n• Pending Invoices: ${unpaid.length} (${formatMoney(unpaid.reduce((s, i) => s + Number(i.amount), 0))})\n${unpaid.map(i => `  - ${i.id} | ${i.client} | ${formatMoney(i.amount)}`).join('\n') || '  - All clear! Zero overdue invoices.'}\n\n[Polite Payment Reminder Draft]\n"Hi team, gentle reminder that invoice ${unpaid[0]?.id || 'pending balance'} is ready for settlement. Let us know once processed so we can issue your paid receipt!"`;
+        const res = await runAIAgent('You are the Back Office Finance & Compliance Agent.', `Run task: ${task}. Unpaid invoices: ${JSON.stringify(unpaid)}`, fallback);
+        state.approvals.unshift({
+          id: 'apr-' + Date.now(),
+          dept: 'Back Office',
+          agent: `Back Office Agent (${res.engineUsed})`,
+          title: task,
+          content: res.text,
+          status: 'pending',
+          timestamp: 'Just now'
+        });
+        addActivity('Back Office', `Completed ${task} and sent to Approval Queue.`);
+        saveState();
+        renderAll();
+        showToast('Back Office report queued for Approval!');
+      });
+
+      document.getElementById('brain-profile-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        state.brain.companyName = document.getElementById('brain-company-name').value.trim() || 'My Company';
+        state.brain.currency = document.getElementById('brain-currency').value;
+        state.brain.industry = document.getElementById('brain-industry').value.trim();
+        state.brain.sops = document.getElementById('brain-sops').value.split('\n').map(s => s.trim()).filter(Boolean);
+        addActivity('Company Brain', `Updated business profile & ${state.brain.sops.length} SOP rules.`);
+        saveState();
+        renderAll();
+        showToast('Company Brain saved! All agents updated.');
+      });
+
+      document.getElementById('service-form').addEventListener('submit', (e) => {
+        e.preventDefault();
+        const name = document.getElementById('svc-name').value.trim();
+        const price = Number(document.getElementById('svc-price').value) || 0;
+        if (!name) return;
+        state.services.push({ id: 'svc-' + Date.now(), name, price });
+        document.getElementById('service-form').reset();
+        saveState();
+        renderAll();
+        showToast(`Added "${name}" to Company Brain.`);
+      });
+
+      document.getElementById('services-list').addEventListener('click', (e) => {
+        const del = e.target.closest('[data-del-svc]');
+        if (!del) return;
+        state.services = state.services.filter(s => s.id !== del.dataset.delSvc);
+        saveState();
+        renderAll();
+        showToast('Service removed.', 'info');
+      });
+
+      document.getElementById('btn-export-brain').addEventListener('click', () => {
+        const blob = new Blob([JSON.stringify(state, null, 2)], { type: 'application/json' });
+        const url = URL.createObjectURL(blob);
+        const a = document.createElement('a');
+        a.href = url;
+        a.download = 'company-brain-backup.json';
+        a.click();
+        URL.revokeObjectURL(url);
+        showToast('Company Brain exported!');
+      });
+
+      document.getElementById('input-import-brain').addEventListener('change', (e) => {
+        const file = e.target.files?.[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = () => {
+          try {
+            const imported = JSON.parse(reader.result);
+            if (imported && imported.brain) {
+              state = Object.assign({}, DEFAULT_STATE, imported);
+              saveState();
+              renderAll();
+              showToast('Company Brain imported successfully!');
+            } else {
+              showToast('Invalid backup file.', 'error');
+            }
+          } catch (err) {
+            showToast('Could not parse JSON file.', 'error');
+          }
+        };
+        reader.readAsText(file);
+        e.target.value = '';
+      });
+
+      document.getElementById('btn-refresh-brief').addEventListener('click', async () => {
+        showToast('Intelligence Agent generating Monday 1-Page Brief...', 'info');
+        const res = await runAIAgent(
+          'You are the Executive Intelligence Agent. Produce a crisp 1-page Monday Executive Brief with 3 sections: 1) Where the money came from, 2) What is at risk, 3) Top 3 actions for this week.',
+          `Leads: ${JSON.stringify(state.leads)}\nProjects: ${JSON.stringify(state.projects)}\nInvoices: ${JSON.stringify(state.invoices)}\nPending Approvals: ${state.approvals.filter(a => a.status === 'pending').length}`,
+          buildDefaultBriefText
+        );
+        state.customBriefText = res.text;
+        addActivity('Intelligence', `Refreshed Monday 1-Page Executive Brief (${res.engineUsed}).`);
+        saveState();
+        renderAll();
+        showToast('Monday Brief refreshed!');
+      });
+
+      document.getElementById('btn-copy-brief').addEventListener('click', () => {
+        const text = state.customBriefText || buildDefaultBriefText();
+        copyText(text);
+      });
+
+      document.getElementById('engine-options').addEventListener('change', (e) => {
+        if (e.target.name === 'ai-provider') {
+          state.engine.provider = e.target.value;
+          renderEngineSettings();
+        }
+      });
+
+      document.getElementById('btn-save-engine').addEventListener('click', () => {
+        const selected = document.querySelector('input[name="ai-provider"]:checked')?.value || 'builtin';
+        state.engine.provider = selected;
+        state.engine.apiKey = document.getElementById('engine-api-key').value.trim();
+        saveState();
+        renderAll();
+        showToast('Free AI Engine settings saved!');
+      });
+
+      document.getElementById('btn-test-engine').addEventListener('click', async () => {
+        const selected = document.querySelector('input[name="ai-provider"]:checked')?.value || 'builtin';
+        state.engine.provider = selected;
+        state.engine.apiKey = document.getElementById('engine-api-key').value.trim();
+        saveState();
+        const outBox = document.getElementById('engine-test-output');
+        outBox.classList.remove('hidden');
+        outBox.textContent = 'Testing agent connection...';
+        const res = await runAIAgent(
+          'Reply in 2 short lines confirming you are connected as the Company Brain OS Agent.',
+          'Give a 1-sentence readiness check for our business.',
+          () => `Ready! Built-in Free Engine is online for ${state.brain.companyName} with ${state.services.length} services and ${state.brain.sops.length} SOPs loaded.`
+        );
+        outBox.textContent = `[${res.engineUsed}]\n${res.text}`;
+        renderHeaderAndBadges();
+      });
+
+      switchDeptTab('sales');
+      switchView('dashboard');
+    });
+  </script>
+</body>
+</html>
